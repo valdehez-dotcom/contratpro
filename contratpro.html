@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContratPro — Contrats freelance en 2 minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --ink-2: #3a3832;
+    --ink-3: #8a8680;
+    --cream: #faf8f4;
+    --cream-2: #f2efe8;
+    --cream-3: #e8e4da;
+    --gold: #b8953a;
+    --gold-light: #f5edda;
+    --gold-dark: #8a6e25;
+    --error: #c0392b;
+    --success: #1a6b4a;
+    --r: 6px;
+    --r-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 60px;
+    border-bottom: 1px solid var(--cream-3);
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .logo span { color: var(--gold); }
+
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+
+  .badge-sub {
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .btn-nav {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: var(--r);
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.15s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-outline { background: transparent; border-color: var(--cream-3); color: var(--ink-2); }
+  .btn-outline:hover { background: var(--cream-2); }
+  .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn-primary:hover { background: var(--ink-2); }
+  .btn-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .btn-gold:hover { background: var(--gold-dark); border-color: var(--gold-dark); }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── LANDING ── */
+  .hero {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-light);
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 1.5rem;
+    background: var(--gold-light);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.25rem;
+    color: var(--ink);
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--ink-2);
+    font-weight: 300;
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  .btn-lg {
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: var(--r);
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--cream-3);
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    max-width: 800px;
+    margin: 4rem auto;
+  }
+
+  .feature {
+    background: var(--cream);
+    padding: 2rem 1.75rem;
+  }
+
+  .feature-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--gold-light);
+    border-radius: var(--r);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+
+  .feature h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .feature p {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+
+  .pricing-section {
+    max-width: 420px;
+    margin: 0 auto 5rem;
+    padding: 0 2rem;
+  }
+
+  .pricing-card {
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: var(--r-lg);
+    padding: 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pricing-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(184, 149, 58, 0.12);
+  }
+
+  .pricing-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .price {
+    font-size: 3.5rem;
+    font-weight: 600;
+    line-height: 1;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .price sup { font-size: 1.5rem; vertical-align: top; margin-top: 0.8rem; display: inline-block; }
+  .price sub { font-size: 1rem; font-weight: 300; color: rgba(255,255,255,0.6); }
+
+  .pricing-list {
+    list-style: none;
+    margin: 1.75rem 0 2rem;
+    text-align: left;
+  }
+
+  .pricing-list li {
+    font-size: 0.9rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .check { color: var(--gold); font-weight: 600; }
+
+  /* ── AUTH ── */
+  .auth-wrap {
+    max-width: 440px;
+    margin: 4rem auto;
+    padding: 0 2rem;
+  }
+
+  .auth-card {
+    background: #fff;
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r-lg);
+    padding: 2.5rem;
+  }
+
+  .auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .auth-sub {
+    font-size: 0.9rem;
+    color: var(--ink-3);
+    margin-bottom: 2rem;
+  }
+
+  .form-group { margin-bottom: 1.2rem; }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: var(--cream);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(184, 149, 58, 0.12);
+    background: #fff;
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn-block { width: 100%; justify-content: center; }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    color: var(--ink-3);
+  }
+
+  .auth-switch a {
+    color: var(--gold-dark);
+    cursor: pointer;
+    text-decoration: underline;
+    font-weight: 500;
+  }
+
+  .error-msg {
+    background: #fff0ef;
+    border: 1px solid #fcc;
+    color: var(--error);
+    border-radius: var(--r);
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* ── APP ── */
+  .app-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 60px);
+  }
+
+  .sidebar {
+    background: var(--cream-2);
+    border-right: 1px solid var(--cream-3);
+    padding: 2rem 1.5rem;
+  }
+
+  .sidebar-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 0.75rem;
+  }
+
+  .sidebar-nav { list-style: none; }
+
+  .sidebar-nav li {
+    margin-bottom: 4px;
+  }
+
+  .sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--r);
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--ink-2);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+
+  .sidebar-nav a:hover, .sidebar-nav a.active {
+    background: var(--cream-3);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .sidebar-nav a.active { background: var(--ink); color: var(--cream); }
+
+  .main-content { padding: 2.5rem 3rem; max-width: 820px; }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.02em;
+  }
+
+  .page-subtitle {
+    font-size: 0.92rem;
+    color: var(--ink-3);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── STEPPER ── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    background: var(--cream-2);
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r-lg);
+    padding: 1.25rem 1.75rem;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--cream-3);
+    color: var(--ink-3);
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .step.active .step-num { background: var(--ink); color: #fff; }
+  .step.done .step-num { background: var(--success); color: #fff; }
+
+  .step-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step.active .step-label { color: var(--ink); }
+  .step.done .step-label { color: var(--success); }
+
+  .step-sep {
+    width: 24px;
+    height: 1px;
+    background: var(--cream-3);
+    flex-shrink: 0;
+    margin: 0 4px;
+  }
+
+  /* ── FORM SECTIONS ── */
+  .form-section { display: none; }
+  .form-section.active { display: block; }
+
+  .section-card {
+    background: #fff;
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r-lg);
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--cream-3);
+    color: var(--ink);
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  @media (max-width: 600px) {
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    .app-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main-content { padding: 1.5rem; }
+  }
+
+  .field-hint {
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+
+  /* ── FORM NAV ── */
+  .form-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--cream-3);
+  }
+
+  /* ── PREVIEW ── */
+  .contract-preview {
+    background: #fff;
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r-lg);
+    padding: 3rem;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.7;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contract-preview::before {
+    content: 'ContratPro';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    font-size: 5rem;
+    font-weight: 700;
+    color: rgba(184, 149, 58, 0.06);
+    white-space: nowrap;
+    pointer-events: none;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .contract-preview h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  .contract-preview .ref {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    margin-bottom: 2rem;
+  }
+
+  .contract-preview h2 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gold-dark);
+    margin: 1.75rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--gold-light);
+  }
+
+  .contract-preview p {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    margin-bottom: 0.5rem;
+  }
+
+  .contract-preview .parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .party-box {
+    background: var(--cream-2);
+    border-radius: var(--r);
+    padding: 1.25rem;
+  }
+
+  .party-box strong {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    margin-bottom: 0.5rem;
+  }
+
+  .party-box p { font-size: 0.85rem; margin: 0; }
+
+  .signature-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--cream-3);
+  }
+
+  .sig-field {
+    border-top: 1px solid var(--ink-3);
+    padding-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    margin-top: 3rem;
+  }
+
+  /* ── DASHBOARD ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r-lg);
+    padding: 1.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .stat-sub { font-size: 0.8rem; color: var(--ink-3); margin-top: 4px; }
+
+  .contracts-list {
+    background: #fff;
+    border: 1px solid var(--cream-3);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+
+  .contracts-list-header {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr 1fr 80px;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem;
+    background: var(--cream-2);
+    border-bottom: 1px solid var(--cream-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .contract-row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr 1fr 80px;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--cream-3);
+    align-items: center;
+    font-size: 0.88rem;
+    transition: background 0.1s;
+  }
+
+  .contract-row:last-child { border-bottom: none; }
+  .contract-row:hover { background: var(--cream); }
+
+  .contract-name { font-weight: 500; }
+  .contract-client { color: var(--ink-2); }
+  .contract-amount { font-weight: 600; }
+
+  .status-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+    text-align: center;
+  }
+
+  .status-draft { background: var(--cream-3); color: var(--ink-2); }
+  .status-sent { background: #e8f0fe; color: #1a56db; }
+  .status-signed { background: #dcfce7; color: #166534; }
+
+  .btn-icon {
+    padding: 7px 10px;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-size: 0.8rem;
+    border: 1px solid var(--cream-3);
+    background: transparent;
+    color: var(--ink-2);
+    transition: all 0.1s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-icon:hover { background: var(--cream-2); color: var(--ink); }
+
+  /* ── PAYWALL ── */
+  .paywall-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 14, 12, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+
+  .paywall-card {
+    background: #fff;
+    border-radius: var(--r-lg);
+    padding: 3rem;
+    max-width: 460px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .paywall-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1.5rem;
+  }
+
+  .paywall-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .paywall-card p {
+    color: var(--ink-3);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 12px 20px;
+    border-radius: var(--r);
+    font-size: 0.9rem;
+    z-index: 300;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 320px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-left: 3px solid #4ade80; }
+  .toast.error { border-left: 3px solid #f87171; }
+
+  /* ── LOADING ── */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display: none !important; }
+
+  /* ── CONFIG BANNER ── */
+  .config-banner {
+    background: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    padding: 10px 2rem;
+    font-size: 0.82rem;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .config-banner a {
+    color: var(--gold-dark);
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIG BANNER -->
+<div class="config-banner" id="configBanner" style="display:none"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Contrat<span>Pro</span></div>
+  <div class="nav-right">
+    <span class="badge-sub" id="navSubBadge" style="display:none">✓ Abonné</span>
+    <button class="btn-nav btn-outline" id="navLogin" onclick="showPage('login')">Se connecter</button>
+    <button class="btn-nav btn-primary" id="navSignup" onclick="showPage('signup')">Commencer — 14€/mois</button>
+    <button class="btn-nav btn-outline hidden" id="navLogout" onclick="logout()">Déconnexion</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: LANDING -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page active" id="page-landing">
+  <div class="hero">
+    <div class="hero-tag">Pour les freelances français</div>
+    <h1>Ton contrat pro en<br>2 minutes chrono</h1>
+    <p>Remplis un formulaire, télécharge un contrat juridiquement solide en PDF. Plus besoin d'un avocat pour chaque mission.</p>
+    <div class="hero-cta">
+      <button class="btn-nav btn-primary btn-lg" onclick="showPage('signup')">Créer mon premier contrat</button>
+      <button class="btn-nav btn-outline btn-lg" onclick="showPage('login')">Se connecter</button>
+    </div>
+  </div>
+
+  <div class="features" style="margin: 0 auto 3rem; padding: 0 2rem;">
+    <div class="feature">
+      <div class="feature-icon">📝</div>
+      <h3>Formulaire guidé</h3>
+      <p>Saisie étape par étape. Tes infos, ton client, ta mission, le prix.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">⚖️</div>
+      <h3>Clauses conformes</h3>
+      <p>Contrat adapté au droit français. Propriété intellectuelle, confidentialité, résiliation.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📄</div>
+      <h3>PDF immédiat</h3>
+      <p>Génération instantanée, prêt à envoyer à ton client.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📁</div>
+      <h3>Historique</h3>
+      <p>Tous tes contrats sauvegardés et accessibles depuis ton dashboard.</p>
+    </div>
+  </div>
+
+  <div class="pricing-section">
+    <div class="pricing-card">
+      <h2>Accès illimité</h2>
+      <p style="color:rgba(255,255,255,0.6); font-size:0.9rem;">Contrats illimités · Mises à jour incluses</p>
+      <div class="price"><sup>€</sup>14<sub>/mois</sub></div>
+      <ul class="pricing-list">
+        <li><span class="check">✓</span> Contrats de prestation de services</li>
+        <li><span class="check">✓</span> Clauses PI, confidentialité, résiliation</li>
+        <li><span class="check">✓</span> PDF téléchargeable instantanément</li>
+        <li><span class="check">✓</span> Historique de tous tes contrats</li>
+        <li><span class="check">✓</span> Annulation à tout moment</li>
+      </ul>
+      <button class="btn-nav btn-gold btn-lg btn-block" onclick="showPage('signup')">Démarrer — 14€/mois</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: LOGIN -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">Connexion</div>
+      <div class="auth-sub">Content de te revoir 👋</div>
+      <div class="error-msg" id="loginError"></div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="toi@exemple.fr">
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn-nav btn-primary btn-lg btn-block" onclick="login()" id="loginBtn">Se connecter</button>
+      <div class="auth-switch">
+        Pas encore de compte ? <a onclick="showPage('signup')">Créer un compte</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: SIGNUP -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-signup">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">Créer un compte</div>
+      <div class="auth-sub">14€/mois · Annulation à tout moment</div>
+      <div class="error-msg" id="signupError"></div>
+      <div class="form-group">
+        <label>Prénom & Nom</label>
+        <input type="text" id="signupName" placeholder="Jean Dupont">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="toi@exemple.fr">
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="signupPassword" placeholder="8 caractères minimum">
+      </div>
+      <button class="btn-nav btn-gold btn-lg btn-block" onclick="signup()" id="signupBtn">Continuer vers le paiement</button>
+      <div class="auth-switch">
+        Déjà un compte ? <a onclick="showPage('login')">Se connecter</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: APP (Dashboard + Formulaire) -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-app">
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-label">Menu</div>
+      <ul class="sidebar-nav">
+        <li><a onclick="showAppSection('dashboard')" id="nav-dashboard" class="active">
+          <span>🏠</span> Tableau de bord
+        </a></li>
+        <li><a onclick="showAppSection('new-contract')" id="nav-new-contract">
+          <span>✚</span> Nouveau contrat
+        </a></li>
+        <li><a onclick="showAppSection('config')" id="nav-config">
+          <span>⚙️</span> Configuration
+        </a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+
+      <!-- ── DASHBOARD ── -->
+      <section id="section-dashboard" class="form-section active">
+        <div class="page-title">Tableau de bord</div>
+        <div class="page-subtitle" id="dashWelcome">Bienvenue !</div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Contrats générés</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-sub">total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Ce mois-ci</div>
+            <div class="stat-value" id="statMonth">0</div>
+            <div class="stat-sub">contrats</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Abonnement</div>
+            <div class="stat-value" style="font-size:1.4rem; color: var(--success);" id="statSub">Actif</div>
+            <div class="stat-sub">14€/mois</div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-size: 1rem; font-weight: 600;">Mes contrats</h3>
+          <button class="btn-nav btn-primary" onclick="showAppSection('new-contract')">+ Nouveau contrat</button>
+        </div>
+
+        <div class="contracts-list">
+          <div class="contracts-list-header">
+            <span>Mission</span>
+            <span>Client</span>
+            <span>Montant</span>
+            <span>Statut</span>
+            <span></span>
+          </div>
+          <div id="contractsList">
+            <!-- rempli par JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ── NEW CONTRACT ── -->
+      <section id="section-new-contract" class="form-section">
+        <div class="page-title">Nouveau contrat</div>
+        <div class="page-subtitle">Remplis les informations pour générer ton contrat PDF.</div>
+
+        <!-- Stepper -->
+        <div class="stepper">
+          <div class="step active" id="step-1">
+            <div class="step-num">1</div>
+            <div class="step-label">Tes infos</div>
+          </div>
+          <div class="step-sep"></div>
+          <div class="step" id="step-2">
+            <div class="step-num">2</div>
+            <div class="step-label">Client</div>
+          </div>
+          <div class="step-sep"></div>
+          <div class="step" id="step-3">
+            <div class="step-num">3</div>
+            <div class="step-label">Mission</div>
+          </div>
+          <div class="step-sep"></div>
+          <div class="step" id="step-4">
+            <div class="step-num">4</div>
+            <div class="step-label">Tarif & Paiement</div>
+          </div>
+          <div class="step-sep"></div>
+          <div class="step" id="step-5">
+            <div class="step-num">5</div>
+            <div class="step-label">Aperçu & PDF</div>
+          </div>
+        </div>
+
+        <!-- Étape 1 : Infos freelance -->
+        <div class="form-section active" id="form-step-1">
+          <div class="section-card">
+            <h3>Tes informations (Prestataire)</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Prénom *</label>
+                <input type="text" id="f_prenom" placeholder="Jean">
+              </div>
+              <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" id="f_nom" placeholder="Dupont">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Statut juridique *</label>
+                <select id="f_statut">
+                  <option value="">Choisir...</option>
+                  <option>Auto-entrepreneur</option>
+                  <option>EURL</option>
+                  <option>SASU</option>
+                  <option>SAS</option>
+                  <option>Portage salarial</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>SIRET</label>
+                <input type="text" id="f_siret" placeholder="123 456 789 00010">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Adresse complète *</label>
+              <input type="text" id="f_adresse" placeholder="12 rue de la Paix, 75001 Paris">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="f_email" placeholder="jean@freelance.fr">
+              </div>
+              <div class="form-group">
+                <label>Téléphone</label>
+                <input type="text" id="f_tel" placeholder="06 12 34 56 78">
+              </div>
+            </div>
+          </div>
+          <div class="form-nav">
+            <div></div>
+            <button class="btn-nav btn-primary" onclick="goStep(2)">Suivant : Infos client →</button>
+          </div>
+        </div>
+
+        <!-- Étape 2 : Infos client -->
+        <div class="form-section" id="form-step-2">
+          <div class="section-card">
+            <h3>Informations du client (Commanditaire)</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Raison sociale / Nom *</label>
+                <input type="text" id="c_nom" placeholder="ACME SAS">
+              </div>
+              <div class="form-group">
+                <label>SIRET</label>
+                <input type="text" id="c_siret" placeholder="987 654 321 00042">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Adresse *</label>
+              <input type="text" id="c_adresse" placeholder="45 avenue des Champs-Élysées, 75008 Paris">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nom du contact</label>
+                <input type="text" id="c_contact" placeholder="Marie Martin">
+              </div>
+              <div class="form-group">
+                <label>Email contact</label>
+                <input type="email" id="c_email" placeholder="marie@acme.fr">
+              </div>
+            </div>
+          </div>
+          <div class="form-nav">
+            <button class="btn-nav btn-outline" onclick="goStep(1)">← Retour</button>
+            <button class="btn-nav btn-primary" onclick="goStep(3)">Suivant : Mission →</button>
+          </div>
+        </div>
+
+        <!-- Étape 3 : Mission -->
+        <div class="form-section" id="form-step-3">
+          <div class="section-card">
+            <h3>Détails de la mission</h3>
+            <div class="form-group">
+              <label>Intitulé de la mission *</label>
+              <input type="text" id="m_titre" placeholder="Développement application web React">
+            </div>
+            <div class="form-group">
+              <label>Description détaillée de la prestation *</label>
+              <textarea id="m_description" rows="4" placeholder="Décris précisément les livrables attendus, le périmètre fonctionnel, les technologies utilisées..."></textarea>
+              <div class="field-hint">Sois précis : cela délimite juridiquement ce que tu dois livrer.</div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Date de début *</label>
+                <input type="date" id="m_debut">
+              </div>
+              <div class="form-group">
+                <label>Date de fin prévue</label>
+                <input type="date" id="m_fin">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Lieu d'exécution</label>
+              <select id="m_lieu">
+                <option>Télétravail complet</option>
+                <option>Sur site client</option>
+                <option>Hybride (télétravail + sur site)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Durée hebdomadaire estimée</label>
+                <input type="text" id="m_duree" placeholder="5 jours/semaine">
+              </div>
+              <div class="form-group">
+                <label>Délai de préavis résiliation</label>
+                <select id="m_preavis">
+                  <option>15 jours</option>
+                  <option>1 mois</option>
+                  <option>2 mois</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-nav">
+            <button class="btn-nav btn-outline" onclick="goStep(2)">← Retour</button>
+            <button class="btn-nav btn-primary" onclick="goStep(4)">Suivant : Tarif →</button>
+          </div>
+        </div>
+
+        <!-- Étape 4 : Tarif & paiement -->
+        <div class="form-section" id="form-step-4">
+          <div class="section-card">
+            <h3>Tarification</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Type de tarification *</label>
+                <select id="p_type" onchange="updatePriceUI()">
+                  <option value="jour">Taux journalier (TJM)</option>
+                  <option value="heure">Taux horaire</option>
+                  <option value="forfait">Forfait global</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Montant HT (€) *</label>
+                <input type="number" id="p_montant" placeholder="700">
+              </div>
+            </div>
+            <div id="tjm-info" class="form-group">
+              <label>Nombre de jours estimés</label>
+              <input type="number" id="p_jours" placeholder="20">
+              <div class="field-hint" id="total-calc"></div>
+            </div>
+            <div class="form-group">
+              <label>TVA applicable</label>
+              <select id="p_tva">
+                <option value="non">Non assujetti (auto-entrepreneur)</option>
+                <option value="20">20% (régime réel)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3>Conditions de paiement</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Délai de paiement *</label>
+                <select id="p_delai">
+                  <option>30 jours fin de mois</option>
+                  <option>30 jours date de facture</option>
+                  <option>15 jours date de facture</option>
+                  <option>À réception de facture</option>
+                  <option>60 jours date de facture</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Mode de paiement</label>
+                <select id="p_mode">
+                  <option>Virement bancaire</option>
+                  <option>Chèque</option>
+                  <option>Prélèvement</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Acompte à la commande</label>
+              <select id="p_acompte">
+                <option value="0">Aucun acompte</option>
+                <option value="30">30% à la signature</option>
+                <option value="40">40% à la signature</option>
+                <option value="50">50% à la signature</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Pénalités de retard</label>
+              <select id="p_penalites">
+                <option>3 fois le taux d'intérêt légal</option>
+                <option>Taux BCE + 10 points</option>
+                <option>1,5% par mois de retard</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-nav">
+            <button class="btn-nav btn-outline" onclick="goStep(3)">← Retour</button>
+            <button class="btn-nav btn-primary" onclick="goStep(5)">Aperçu & Téléchargement →</button>
+          </div>
+        </div>
+
+        <!-- Étape 5 : Aperçu & PDF -->
+        <div class="form-section" id="form-step-5">
+          <div class="contract-preview" id="contractPreview">
+            <!-- Généré dynamiquement -->
+          </div>
+          <div class="form-nav">
+            <button class="btn-nav btn-outline" onclick="goStep(4)">← Modifier</button>
+            <div style="display:flex; gap:1rem;">
+              <button class="btn-nav btn-outline" onclick="saveContract()">💾 Sauvegarder</button>
+              <button class="btn-nav btn-gold btn-lg" onclick="generatePDF()" id="pdfBtn">
+                ⬇ Télécharger le PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CONFIG ── -->
+      <section id="section-config" class="form-section">
+        <div class="page-title">Configuration</div>
+        <div class="page-subtitle">Connecte tes services pour activer toutes les fonctionnalités.</div>
+
+        <div class="section-card">
+          <h3>🔑 Supabase (authentification & base de données)</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Supabase URL</label>
+              <input type="text" id="cfg_supabase_url" placeholder="https://xxxxx.supabase.co">
+            </div>
+            <div class="form-group">
+              <label>Supabase Anon Key</label>
+              <input type="password" id="cfg_supabase_key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+            </div>
+          </div>
+          <p style="font-size:0.82rem; color:var(--ink-3); margin-top: 0.5rem;">
+            → Crée un projet sur <strong>supabase.com</strong>, puis copie l'URL et la clé anon depuis Settings → API.
+          </p>
+        </div>
+
+        <div class="section-card">
+          <h3>💳 Stripe (abonnement 14€/mois)</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Stripe Publishable Key</label>
+              <input type="text" id="cfg_stripe_pk" placeholder="pk_live_...">
+            </div>
+            <div class="form-group">
+              <label>Price ID (ton abonnement 14€)</label>
+              <input type="text" id="cfg_stripe_price" placeholder="price_1ABC...">
+            </div>
+          </div>
+          <p style="font-size:0.82rem; color:var(--ink-3); margin-top: 0.5rem;">
+            → Dans Stripe Dashboard → Products → crée un abonnement 14€/mois → copie le Price ID.
+          </p>
+        </div>
+
+        <div class="section-card" style="background: #fffbeb;">
+          <h3>📋 Déploiement Vercel — Variables d'environnement</h3>
+          <p style="font-size:0.85rem; color: var(--ink-2); margin-bottom:1rem;">
+            Pour déployer en production, ajoute ces variables dans ton projet Vercel (Settings → Environment Variables) :
+          </p>
+          <div style="background: var(--ink); color: #a8f0c6; padding: 1rem 1.25rem; border-radius: var(--r); font-family: monospace; font-size: 0.82rem; line-height: 1.9;">
+            NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co<br>
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhb...<br>
+            NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...<br>
+            STRIPE_SECRET_KEY=sk_live_...<br>
+            STRIPE_PRICE_ID=price_1ABC...<br>
+            STRIPE_WEBHOOK_SECRET=whsec_...
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>📄 Architecture de déploiement recommandée</h3>
+          <div style="font-size:0.85rem; color: var(--ink-2); line-height:1.9;">
+            <strong>Frontend</strong> : Ce fichier HTML → migrer vers Next.js (App Router) pour bénéficier du SSR<br>
+            <strong>Auth</strong> : Supabase Auth (magic link ou email/password) + middleware Vercel<br>
+            <strong>Paiement</strong> : Stripe Checkout → webhook Supabase pour activer l'abonnement<br>
+            <strong>PDF</strong> : Génération côté client (jsPDF, déjà intégré) ou Puppeteer en Vercel Function<br>
+            <strong>BDD</strong> : Table <code>contracts</code> dans Supabase (id, user_id, data jsonb, created_at)<br>
+            <strong>CI/CD</strong> : Push sur GitHub → auto-deploy Vercel
+          </div>
+        </div>
+
+        <button class="btn-nav btn-primary" onclick="saveConfig()">Sauvegarder la config</button>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- PAYWALL OVERLAY -->
+<div class="paywall-overlay hidden" id="paywallOverlay">
+  <div class="paywall-card">
+    <div class="paywall-icon">🔒</div>
+    <h2>Abonnement requis</h2>
+    <p>Pour générer et télécharger tes contrats, tu dois souscrire à ContratPro pour 14€/mois.<br>
+    Annulation à tout moment, sans engagement.</p>
+    <button class="btn-nav btn-gold btn-lg btn-block" onclick="redirectToStripe()">
+      S'abonner — 14€/mois
+    </button>
+    <button class="btn-nav btn-outline" style="margin-top:0.75rem; width:100%; justify-content:center" onclick="closePaywall()">
+      Pas maintenant
+    </button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG (remplace par tes vraies clés)
+// ══════════════════════════════════════════════
+const CONFIG = {
+  supabaseUrl: localStorage.getItem('cfg_supabase_url') || '',
+  supabaseKey: localStorage.getItem('cfg_supabase_key') || '',
+  stripePublishableKey: localStorage.getItem('cfg_stripe_pk') || '',
+  stripePriceId: localStorage.getItem('cfg_stripe_price') || '',
+};
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let currentUser = JSON.parse(localStorage.getItem('contratpro_user') || 'null');
+let isSubscribed = localStorage.getItem('contratpro_subscribed') === 'true';
+let currentStep = 1;
+let contracts = JSON.parse(localStorage.getItem('contratpro_contracts') || '[]');
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+window.onload = function() {
+  if (currentUser) {
+    showPage('app');
+    updateNavForUser();
+  }
+  document.getElementById('m_debut').value = new Date().toISOString().split('T')[0];
+  loadConfig();
+  updateConfigBanner();
+};
+
+function updateConfigBanner() {
+  document.getElementById('configBanner').style.display = 'none';
+}
+
+function showConfig() {
+  if (currentUser) {
+    showPage('app');
+    showAppSection('config');
+  } else {
+    showPage('login');
+  }
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+}
+
+function showAppSection(s) {
+  document.querySelectorAll('#page-app .form-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('section-' + s).classList.add('active');
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  const nav = document.getElementById('nav-' + s);
+  if (nav) nav.classList.add('active');
+  if (s === 'dashboard') refreshDashboard();
+}
+
+function updateNavForUser() {
+  document.getElementById('navLogin').classList.add('hidden');
+  document.getElementById('navSignup').classList.add('hidden');
+  document.getElementById('navLogout').classList.remove('hidden');
+  if (isSubscribed) {
+    document.getElementById('navSubBadge').style.display = 'inline-block';
+  }
+}
+
+// ══════════════════════════════════════════════
+// AUTH (Supabase ou fallback démo)
+// ══════════════════════════════════════════════
+async function login() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  errEl.style.display = 'none';
+
+  if (!email || !password) { showError('loginError', 'Merci de remplir tous les champs.'); return; }
+
+  const btn = document.getElementById('loginBtn');
+  btn.innerHTML = '<span class="spinner"></span>Connexion...';
+  btn.disabled = true;
+
+  try {
+    if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
+      // Appel Supabase Auth réel
+      const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { 'apikey': CONFIG.supabaseKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error_description || data.error);
+      currentUser = { email, name: data.user?.user_metadata?.name || email.split('@')[0], id: data.user?.id };
+      isSubscribed = true; // À vérifier via ta table subscriptions
+    } else {
+      // Mode démo
+      await delay(800);
+      if (password.length < 6) throw new Error('Mot de passe incorrect.');
+      currentUser = { email, name: email.split('@')[0], id: 'demo-' + Date.now() };
+      isSubscribed = true;
+      toast('Mode démo : authentification simulée', 'success');
+    }
+    localStorage.setItem('contratpro_user', JSON.stringify(currentUser));
+    localStorage.setItem('contratpro_subscribed', 'true');
+    updateNavForUser();
+    showPage('app');
+    refreshDashboard();
+  } catch(e) {
+    showError('loginError', e.message);
+  } finally {
+    btn.innerHTML = 'Se connecter';
+    btn.disabled = false;
+  }
+}
+
+async function signup() {
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+
+  if (!name || !email || !password) { showError('signupError', 'Merci de remplir tous les champs.'); return; }
+  if (password.length < 8) { showError('signupError', 'Le mot de passe doit faire au moins 8 caractères.'); return; }
+
+  const btn = document.getElementById('signupBtn');
+  btn.innerHTML = '<span class="spinner"></span>Création du compte...';
+  btn.disabled = true;
+
+  try {
+    if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
+      const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/signup`, {
+        method: 'POST',
+        headers: { 'apikey': CONFIG.supabaseKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, data: { name } })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error_description || data.error);
+      currentUser = { email, name, id: data.user?.id };
+    } else {
+      await delay(800);
+      currentUser = { email, name, id: 'demo-' + Date.now() };
+      toast('Mode démo : compte créé localement', 'success');
+    }
+    localStorage.setItem('contratpro_user', JSON.stringify(currentUser));
+    // Redirige vers Stripe Checkout
+    redirectToStripe();
+  } catch(e) {
+    showError('signupError', e.message);
+    btn.innerHTML = 'Continuer vers le paiement';
+    btn.disabled = false;
+  }
+}
+
+function logout() {
+  currentUser = null;
+  isSubscribed = false;
+  localStorage.removeItem('contratpro_user');
+  localStorage.removeItem('contratpro_subscribed');
+  document.getElementById('navLogin').classList.remove('hidden');
+  document.getElementById('navSignup').classList.remove('hidden');
+  document.getElementById('navLogout').classList.add('hidden');
+  document.getElementById('navSubBadge').style.display = 'none';
+  showPage('landing');
+  toast('Déconnexion réussie.', 'success');
+}
+
+// ══════════════════════════════════════════════
+// STRIPE
+// ══════════════════════════════════════════════
+function redirectToStripe() {
+  window.open('https://buy.stripe.com/test_7sYbJ1f400DBdrx8P81Fe00', '_blank');
+}
+
+function closePaywall() {
+  document.getElementById('paywallOverlay').classList.add('hidden');
+}
+
+// ══════════════════════════════════════════════
+// STEPPER
+// ══════════════════════════════════════════════
+function goStep(n) {
+  if (n > currentStep && !validateStep(currentStep)) return;
+
+  // Update stepper UI
+  for (let i = 1; i <= 5; i++) {
+    const s = document.getElementById('step-' + i);
+    s.classList.remove('active', 'done');
+    if (i < n) s.classList.add('done');
+    if (i === n) s.classList.add('active');
+  }
+
+  // Show/hide form sections
+  document.querySelectorAll('#section-new-contract .form-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('form-step-' + n).classList.add('active');
+  currentStep = n;
+
+  if (n === 5) buildPreview();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateStep(n) {
+  const required = {
+    1: ['f_prenom', 'f_nom', 'f_statut', 'f_adresse', 'f_email'],
+    2: ['c_nom', 'c_adresse'],
+    3: ['m_titre', 'm_description', 'm_debut'],
+    4: ['p_montant'],
+  };
+  const fields = required[n] || [];
+  for (const id of fields) {
+    const el = document.getElementById(id);
+    if (!el || !el.value.trim()) {
+      toast('Merci de remplir tous les champs obligatoires (*)', 'error');
+      el && el.focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+// ══════════════════════════════════════════════
+// PRICE UI
+// ══════════════════════════════════════════════
+function updatePriceUI() {
+  const type = document.getElementById('p_type').value;
+  const info = document.getElementById('tjm-info');
+  info.style.display = type === 'forfait' ? 'none' : 'block';
+
+  const montant = parseFloat(document.getElementById('p_montant').value) || 0;
+  const jours = parseFloat(document.getElementById('p_jours').value) || 0;
+  if (montant && jours) {
+    const label = type === 'heure' ? 'heures' : 'jours';
+    document.getElementById('total-calc').textContent =
+      `Total estimé : ${(montant * jours).toLocaleString('fr-FR')} € HT (${jours} ${label} × ${montant} €)`;
+  }
+}
+
+document.addEventListener('input', function(e) {
+  if (['p_montant', 'p_jours', 'p_type'].includes(e.target?.id)) updatePriceUI();
+});
+
+// ══════════════════════════════════════════════
+// CONTRACT PREVIEW
+// ══════════════════════════════════════════════
+function getFormData() {
+  return {
+    freelance: {
+      prenom: v('f_prenom'), nom: v('f_nom'), statut: v('f_statut'),
+      siret: v('f_siret'), adresse: v('f_adresse'), email: v('f_email'), tel: v('f_tel'),
+    },
+    client: {
+      nom: v('c_nom'), siret: v('c_siret'), adresse: v('c_adresse'),
+      contact: v('c_contact'), email: v('c_email'),
+    },
+    mission: {
+      titre: v('m_titre'), description: v('m_description'),
+      debut: v('m_debut'), fin: v('m_fin'), lieu: v('m_lieu'),
+      duree: v('m_duree'), preavis: v('m_preavis'),
+    },
+    prix: {
+      type: v('p_type'), montant: v('p_montant'), jours: v('p_jours'),
+      tva: v('p_tva'), delai: v('p_delai'), mode: v('p_mode'),
+      acompte: v('p_acompte'), penalites: v('p_penalites'),
+    }
+  };
+}
+
+function v(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = d.split('-');
+  if (parts.length !== 3) return d;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function buildPreview() {
+  const d = getFormData();
+  const ref = 'CP-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+
+  const montantLabel = d.prix.type === 'jour' ? 'TJM' : d.prix.type === 'heure' ? 'Taux horaire' : 'Forfait global';
+  const totalEstime = d.prix.jours && d.prix.montant ?
+    `<p>Montant total estimé : <strong>${(parseFloat(d.prix.montant) * parseFloat(d.prix.jours)).toLocaleString('fr-FR')} € HT</strong></p>` : '';
+
+  const acompteClause = d.prix.acompte !== '0' ?
+    `<p>Un acompte de <strong>${d.prix.acompte}%</strong> du montant total sera versé à la signature du présent contrat.</p>` :
+    '<p>Aucun acompte n\'est prévu à la signature.</p>';
+
+  document.getElementById('contractPreview').innerHTML = `
+    <h1>CONTRAT DE PRESTATION DE SERVICES</h1>
+    <div class="ref">Référence : ${ref} · Établi le ${formatDate(new Date().toISOString().split('T')[0])}</div>
+
+    <h2>Article 1 — Les parties</h2>
+    <div class="parties">
+      <div class="party-box">
+        <strong>Le Prestataire</strong>
+        <p><strong>${d.freelance.prenom} ${d.freelance.nom}</strong><br>
+        ${d.freelance.statut}<br>
+        ${d.freelance.siret ? 'SIRET : ' + d.freelance.siret + '<br>' : ''}
+        ${d.freelance.adresse}<br>
+        ${d.freelance.email}${d.freelance.tel ? ' · ' + d.freelance.tel : ''}</p>
+      </div>
+      <div class="party-box">
+        <strong>Le Commanditaire</strong>
+        <p><strong>${d.client.nom}</strong><br>
+        ${d.client.siret ? 'SIRET : ' + d.client.siret + '<br>' : ''}
+        ${d.client.adresse}<br>
+        ${d.client.contact ? d.client.contact + '<br>' : ''}
+        ${d.client.email || ''}</p>
+      </div>
+    </div>
+
+    <h2>Article 2 — Objet du contrat</h2>
+    <p>Le Prestataire s'engage à réaliser pour le compte du Commanditaire la mission suivante :</p>
+    <p><strong>${d.mission.titre}</strong></p>
+    <p>${d.mission.description.replace(/\n/g, '<br>')}</p>
+
+    <h2>Article 3 — Durée et conditions d'exécution</h2>
+    <p>La mission débutera le <strong>${formatDate(d.mission.debut)}</strong>${d.mission.fin ? ' et se terminera le <strong>' + formatDate(d.mission.fin) + '</strong>' : ''}.</p>
+    <p>Lieu d'exécution : <strong>${d.mission.lieu}</strong>${d.mission.duree ? ' — Durée estimée : ' + d.mission.duree : ''}.</p>
+    <p>Chacune des parties pourra résilier le présent contrat avec un préavis de <strong>${d.mission.preavis}</strong>, par lettre recommandée avec accusé de réception.</p>
+
+    <h2>Article 4 — Rémunération et conditions de paiement</h2>
+    <p>${montantLabel} : <strong>${parseFloat(d.prix.montant).toLocaleString('fr-FR')} € HT</strong>${d.prix.tva === 'non' ? ' (TVA non applicable – article 293 B du CGI)' : ' + TVA 20%'}.</p>
+    ${totalEstime}
+    ${acompteClause}
+    <p>Paiement par <strong>${d.prix.mode}</strong> sous <strong>${d.prix.delai}</strong> à compter de la date d'émission de la facture.</p>
+    <p>En cas de retard de paiement, des pénalités seront appliquées au taux de <strong>${d.prix.penalites}</strong>, sans rappel préalable nécessaire, conformément à l'article L.441-10 du Code de commerce. Une indemnité forfaitaire pour frais de recouvrement de 40 € sera également due.</p>
+
+    <h2>Article 5 — Propriété intellectuelle</h2>
+    <p>Les livrables produits dans le cadre de cette mission resteront la propriété exclusive du Prestataire jusqu'au règlement complet de la facture. Après paiement intégral, le Commanditaire disposera d'une licence d'utilisation complète et définitive sur l'ensemble des livrables.</p>
+    <p>Le Prestataire conserve le droit de mentionner cette mission dans ses références commerciales et son portfolio, sauf accord contraire.</p>
+
+    <h2>Article 6 — Confidentialité</h2>
+    <p>Le Prestataire s'engage à maintenir strictement confidentielles toutes les informations portées à sa connaissance dans le cadre de cette mission, et ce pendant une durée de <strong>3 ans</strong> après la fin du contrat.</p>
+
+    <h2>Article 7 — Indépendance et sous-traitance</h2>
+    <p>Le Prestataire exerce ses activités en toute indépendance. Aucun lien de subordination ne pourra être invoqué. Le recours à des sous-traitants est soumis à l'accord préalable écrit du Commanditaire.</p>
+
+    <h2>Article 8 — Responsabilité</h2>
+    <p>La responsabilité du Prestataire est limitée au montant des sommes effectivement perçues au titre du présent contrat. Le Prestataire ne pourra être tenu responsable de dommages indirects ou immatériels.</p>
+
+    <h2>Article 9 — Loi applicable et litiges</h2>
+    <p>Le présent contrat est soumis au droit français. En cas de litige, les parties s'engagent à chercher une solution amiable avant tout recours judiciaire. À défaut, le Tribunal de commerce compétent sera saisi.</p>
+
+    <div class="signature-block">
+      <div>
+        <p style="font-size:0.82rem; color:var(--ink-3); margin-bottom:3rem;">Fait à ____________, le ___/___/_____</p>
+        <div class="sig-field">Signature du Prestataire<br><strong>${d.freelance.prenom} ${d.freelance.nom}</strong></div>
+      </div>
+      <div>
+        <p style="font-size:0.82rem; color:var(--ink-3); margin-bottom:3rem;">Fait à ____________, le ___/___/_____</p>
+        <div class="sig-field">Signature du Commanditaire<br><strong>${d.client.nom}${d.client.contact ? ' — ' + d.client.contact : ''}</strong></div>
+      </div>
+    </div>
+
+    <p style="font-size:0.72rem; color:var(--ink-3); text-align:center; margin-top:2rem; padding-top:1rem; border-top:1px solid var(--cream-3);">
+      Contrat généré par ContratPro · Document à valeur contractuelle · Conserver une copie signée par chaque partie
+    </p>
+  `;
+}
+
+// ══════════════════════════════════════════════
+// PDF GENERATION
+// ══════════════════════════════════════════════
+async function generatePDF() {
+  if (!isSubscribed) {
+    document.getElementById('paywallOverlay').classList.remove('hidden');
+    return;
+  }
+
+  const btn = document.getElementById('pdfBtn');
+  btn.innerHTML = '<span class="spinner"></span>Génération...';
+  btn.disabled = true;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const d = getFormData();
+    const ref = 'CP-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+
+    const pw = 210; // page width
+    const ml = 20; // margin left
+    const mr = 20; // margin right
+    const tw = pw - ml - mr; // text width
+    let y = 20;
+
+    const checkPage = (needed = 10) => {
+      if (y + needed > 275) { doc.addPage(); y = 20; }
+    };
+
+    // Header
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.setTextColor(15, 14, 12);
+    doc.text('CONTRAT DE PRESTATION DE SERVICES', pw/2, y, { align: 'center' });
+    y += 7;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(138, 134, 128);
+    doc.text(`Référence : ${ref} · Établi le ${formatDate(new Date().toISOString().split('T')[0])}`, pw/2, y, { align: 'center' });
+    y += 5;
+
+    // Separator
+    doc.setDrawColor(232, 228, 218);
+    doc.line(ml, y, pw - mr, y);
+    y += 8;
+
+    const writeSection = (title) => {
+      checkPage(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(138, 110, 37); // gold-dark
+      doc.text(title.toUpperCase(), ml, y);
+      y += 2;
+      doc.setDrawColor(245, 237, 218);
+      doc.line(ml, y, pw - mr, y);
+      y += 5;
+    };
+
+    const writePara = (text, indent = 0) => {
+      checkPage(8);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(58, 56, 50);
+      const lines = doc.splitTextToSize(text, tw - indent);
+      lines.forEach(line => {
+        checkPage(5);
+        doc.text(line, ml + indent, y);
+        y += 5;
+      });
+      y += 1;
+    };
+
+    const writeBold = (text) => {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(15, 14, 12);
+      const lines = doc.splitTextToSize(text, tw);
+      lines.forEach(line => {
+        checkPage(5);
+        doc.text(line, ml, y);
+        y += 5;
+      });
+      doc.setFont('helvetica', 'normal');
+      y += 1;
+    };
+
+    // Article 1 – Parties
+    writeSection('Article 1 — Les parties');
+
+    // Two-column parties
+    const colW = (tw - 5) / 2;
+    const boxY = y;
+    doc.setFillColor(242, 239, 232);
+    doc.rect(ml, boxY, colW, 30, 'F');
+    doc.rect(ml + colW + 5, boxY, colW, 30, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(138, 134, 128);
+    doc.text('LE PRESTATAIRE', ml + 4, boxY + 5);
+    doc.text('LE COMMANDITAIRE', ml + colW + 9, boxY + 5);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(15, 14, 12);
+    doc.text(`${d.freelance.prenom} ${d.freelance.nom}`, ml + 4, boxY + 11);
+    doc.text(d.client.nom, ml + colW + 9, boxY + 11);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(58, 56, 50);
+    const freelanceLines = [
+      d.freelance.statut,
+      d.freelance.siret ? 'SIRET : ' + d.freelance.siret : '',
+      d.freelance.adresse,
+      d.freelance.email,
+    ].filter(Boolean);
+    const clientLines = [
+      d.client.siret ? 'SIRET : ' + d.client.siret : '',
+      d.client.adresse,
+      d.client.contact,
+      d.client.email,
+    ].filter(Boolean);
+
+    freelanceLines.forEach((l, i) => doc.text(l, ml + 4, boxY + 16 + i * 4));
+    clientLines.forEach((l, i) => doc.text(l, ml + colW + 9, boxY + 16 + i * 4));
+
+    y = boxY + 35;
+
+    // Article 2
+    writeSection('Article 2 — Objet du contrat');
+    writePara('Le Prestataire s\'engage à réaliser pour le compte du Commanditaire la mission suivante :');
+    writeBold(d.mission.titre);
+    writePara(d.mission.description);
+
+    // Article 3
+    writeSection('Article 3 — Durée et conditions d\'exécution');
+    const dureeText = `La mission débutera le ${formatDate(d.mission.debut)}${d.mission.fin ? ' et se terminera le ' + formatDate(d.mission.fin) : ''}. Lieu d\'exécution : ${d.mission.lieu}${d.mission.duree ? ' — Durée estimée : ' + d.mission.duree : ''}. Un préavis de ${d.mission.preavis} est requis pour toute résiliation, par LRAR.`;
+    writePara(dureeText);
+
+    // Article 4
+    writeSection('Article 4 — Rémunération et conditions de paiement');
+    const montantLabel = d.prix.type === 'jour' ? 'TJM' : d.prix.type === 'heure' ? 'Taux horaire' : 'Forfait global';
+    const tvaStr = d.prix.tva === 'non' ? 'TVA non applicable – art. 293 B CGI' : '+ TVA 20%';
+    writePara(`${montantLabel} : ${parseFloat(d.prix.montant).toLocaleString('fr-FR')} € HT (${tvaStr}).`);
+    if (d.prix.jours) writePara(`Montant total estimé : ${(parseFloat(d.prix.montant) * parseFloat(d.prix.jours)).toLocaleString('fr-FR')} € HT.`);
+    writePara(d.prix.acompte !== '0' ? `Acompte de ${d.prix.acompte}% versé à la signature.` : 'Aucun acompte prévu à la signature.');
+    writePara(`Paiement par ${d.prix.mode} sous ${d.prix.delai}. Pénalités de retard : ${d.prix.penalites} + indemnité forfaitaire de 40 €.`);
+
+    // Article 5
+    writeSection('Article 5 — Propriété intellectuelle');
+    writePara('Les livrables restent la propriété exclusive du Prestataire jusqu\'au paiement complet. Après règlement intégral, le Commanditaire obtient une licence d\'utilisation complète et définitive. Le Prestataire peut mentionner la mission dans ses références, sauf accord contraire.');
+
+    // Article 6
+    writeSection('Article 6 — Confidentialité');
+    writePara('Le Prestataire s\'engage à maintenir confidentielles toutes les informations reçues dans le cadre de cette mission pendant 3 ans après la fin du contrat.');
+
+    // Article 7
+    writeSection('Article 7 — Indépendance et sous-traitance');
+    writePara('Le Prestataire exerce en toute indépendance. Aucun lien de subordination. Tout recours à des sous-traitants est soumis à l\'accord préalable écrit du Commanditaire.');
+
+    // Article 8
+    writeSection('Article 8 — Responsabilité');
+    writePara('La responsabilité du Prestataire est limitée aux sommes perçues au titre du présent contrat. Aucune responsabilité pour dommages indirects ou immatériels.');
+
+    // Article 9
+    writeSection('Article 9 — Loi applicable et litiges');
+    writePara('Contrat soumis au droit français. Résolution amiable privilégiée avant tout recours. À défaut : Tribunal de commerce compétent.');
+
+    // Signatures
+    checkPage(50);
+    y += 5;
+    doc.setDrawColor(232, 228, 218);
+    doc.line(ml, y, pw - mr, y);
+    y += 8;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(15, 14, 12);
+    doc.text('SIGNATURES', pw/2, y, { align: 'center' });
+    y += 10;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(138, 134, 128);
+    doc.text('Fait à ________, le ___/___/_____', ml, y);
+    doc.text('Fait à ________, le ___/___/_____', ml + colW + 5, y);
+    y += 20;
+
+    doc.setDrawColor(58, 56, 50);
+    doc.line(ml, y, ml + colW, y);
+    doc.line(ml + colW + 5, y, pw - mr, y);
+    y += 4;
+
+    doc.setFontSize(8);
+    doc.setTextColor(58, 56, 50);
+    doc.text(`${d.freelance.prenom} ${d.freelance.nom} — Prestataire`, ml, y);
+    doc.text(`${d.client.nom}${d.client.contact ? ' — ' + d.client.contact : ''} — Commanditaire`, ml + colW + 5, y);
+    y += 15;
+
+    // Footer
+    doc.setFontSize(7);
+    doc.setTextColor(138, 134, 128);
+    doc.text('Généré par ContratPro · Document contractuel · Conserver une copie signée par chaque partie', pw/2, y, { align: 'center' });
+
+    const filename = `ContratPro_${d.client.nom.replace(/\s+/g, '_')}_${d.mission.titre.replace(/\s+/g, '_').slice(0,20)}.pdf`;
+    doc.save(filename);
+    saveContract();
+    toast('✅ PDF téléchargé avec succès !', 'success');
+  } catch(e) {
+    console.error(e);
+    toast('Erreur lors de la génération du PDF.', 'error');
+  } finally {
+    btn.innerHTML = '⬇ Télécharger le PDF';
+    btn.disabled = false;
+  }
+}
+
+// ══════════════════════════════════════════════
+// CONTRACTS CRUD (localStorage)
+// ══════════════════════════════════════════════
+function saveContract() {
+  const d = getFormData();
+  const contract = {
+    id: Date.now(),
+    titre: d.mission.titre || 'Sans titre',
+    client: d.client.nom || 'Client inconnu',
+    montant: d.prix.montant,
+    type: d.prix.type,
+    status: 'draft',
+    date: new Date().toISOString().split('T')[0],
+    data: d,
+  };
+  contracts.unshift(contract);
+  localStorage.setItem('contratpro_contracts', JSON.stringify(contracts));
+  toast('Contrat sauvegardé dans votre espace.', 'success');
+  refreshDashboard();
+}
+
+function refreshDashboard() {
+  contracts = JSON.parse(localStorage.getItem('contratpro_contracts') || '[]');
+  const user = JSON.parse(localStorage.getItem('contratpro_user') || 'null');
+  if (user) {
+    document.getElementById('dashWelcome').textContent = `Bonjour, ${user.name} 👋`;
+  }
+
+  document.getElementById('statTotal').textContent = contracts.length;
+  const thisMonth = contracts.filter(c => c.date && c.date.startsWith(new Date().toISOString().slice(0,7))).length;
+  document.getElementById('statMonth').textContent = thisMonth;
+  document.getElementById('statSub').textContent = isSubscribed ? 'Actif' : 'Inactif';
+
+  const list = document.getElementById('contractsList');
+  if (contracts.length === 0) {
+    list.innerHTML = `<div style="padding:2rem; text-align:center; color:var(--ink-3); font-size:0.9rem;">
+      Aucun contrat pour l'instant. <a onclick="showAppSection('new-contract')" style="color:var(--gold-dark); cursor:pointer; font-weight:500;">Créer le premier →</a>
+    </div>`;
+    return;
+  }
+
+  const statusLabel = { draft: '<span class="status-badge status-draft">Brouillon</span>', sent: '<span class="status-badge status-sent">Envoyé</span>', signed: '<span class="status-badge status-signed">Signé</span>' };
+
+  list.innerHTML = contracts.map(c => `
+    <div class="contract-row">
+      <div class="contract-name">${c.titre}</div>
+      <div class="contract-client">${c.client}</div>
+      <div class="contract-amount">${parseFloat(c.montant || 0).toLocaleString('fr-FR')} €</div>
+      <div>${statusLabel[c.status] || statusLabel.draft}</div>
+      <div>
+        <button class="btn-icon" onclick="regenerateContract(${c.id})">PDF ⬇</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function regenerateContract(id) {
+  if (!isSubscribed) {
+    document.getElementById('paywallOverlay').classList.remove('hidden');
+    return;
+  }
+  const c = contracts.find(x => x.id === id);
+  if (!c) return;
+  // Repopule le formulaire et génère le PDF
+  toast('Chargement du contrat...', 'success');
+  setTimeout(() => {
+    showAppSection('new-contract');
+    populateForm(c.data);
+    goStep(5);
+  }, 300);
+}
+
+function populateForm(d) {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  if (d.freelance) {
+    set('f_prenom', d.freelance.prenom); set('f_nom', d.freelance.nom);
+    set('f_statut', d.freelance.statut); set('f_siret', d.freelance.siret);
+    set('f_adresse', d.freelance.adresse); set('f_email', d.freelance.email);
+    set('f_tel', d.freelance.tel);
+  }
+  if (d.client) {
+    set('c_nom', d.client.nom); set('c_siret', d.client.siret);
+    set('c_adresse', d.client.adresse); set('c_contact', d.client.contact);
+    set('c_email', d.client.email);
+  }
+  if (d.mission) {
+    set('m_titre', d.mission.titre); set('m_description', d.mission.description);
+    set('m_debut', d.mission.debut); set('m_fin', d.mission.fin);
+    set('m_lieu', d.mission.lieu); set('m_duree', d.mission.duree);
+    set('m_preavis', d.mission.preavis);
+  }
+  if (d.prix) {
+    set('p_type', d.prix.type); set('p_montant', d.prix.montant);
+    set('p_jours', d.prix.jours); set('p_tva', d.prix.tva);
+    set('p_delai', d.prix.delai); set('p_mode', d.prix.mode);
+    set('p_acompte', d.prix.acompte); set('p_penalites', d.prix.penalites);
+  }
+}
+
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
+function loadConfig() {
+  const set = (id, key) => { const el = document.getElementById(id); if (el) el.value = localStorage.getItem(key) || ''; };
+  set('cfg_supabase_url', 'cfg_supabase_url');
+  set('cfg_supabase_key', 'cfg_supabase_key');
+  set('cfg_stripe_pk', 'cfg_stripe_pk');
+  set('cfg_stripe_price', 'cfg_stripe_price');
+}
+
+function saveConfig() {
+  const get = (id) => document.getElementById(id)?.value.trim() || '';
+  localStorage.setItem('cfg_supabase_url', get('cfg_supabase_url'));
+  localStorage.setItem('cfg_supabase_key', get('cfg_supabase_key'));
+  localStorage.setItem('cfg_stripe_pk', get('cfg_stripe_pk'));
+  localStorage.setItem('cfg_stripe_price', get('cfg_stripe_price'));
+  CONFIG.supabaseUrl = get('cfg_supabase_url');
+  CONFIG.supabaseKey = get('cfg_supabase_key');
+  CONFIG.stripePublishableKey = get('cfg_stripe_pk');
+  CONFIG.stripePriceId = get('cfg_stripe_price');
+  updateConfigBanner();
+  toast('Configuration sauvegardée ✓', 'success');
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + type;
+  setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
